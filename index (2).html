@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ece7e0">
+  <title>Two Halves</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #ece7e0;
+      --ink: #151412;
+      --paper: #f3f1ec;
+      --pink: #ff5c8a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Archivo', Arial, sans-serif;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 1000px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 32px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(32px, 8vw, 110px);
+    }
+
+    /* SNOW */
+
+    .snow {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .snow span {
+      position: absolute;
+      top: -30px;
+      color: #fff;
+      text-shadow: 0 0 3px rgba(0, 0, 0, .25);
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(180deg); }
+    }
+
+    /* LEFT PANEL */
+
+    .panel { flex: 0 1 310px; }
+
+    .label {
+      font-size: 13px;
+      margin: 0 0 20px;
+      color: #4a463f;
+    }
+
+    .star {
+      font-size: 54px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-family: 'Anton', 'Arial Narrow', Impact, sans-serif;
+      font-weight: 400;
+      font-size: clamp(54px, 7vw, 78px);
+      line-height: .95;
+      text-transform: uppercase;
+      letter-spacing: .01em;
+      margin: 0 0 22px;
+    }
+
+    .desc {
+      font-size: 15px;
+      line-height: 1.6;
+      color: #3b3731;
+      margin: 0 0 24px;
+      max-width: 290px;
+      min-height: 3.2em;
+    }
+
+    .linkbox {
+      width: 100%;
+      max-width: 290px;
+      font: 500 13px 'Archivo', Arial, sans-serif;
+      padding: 12px 14px;
+      border: 1.5px solid var(--ink);
+      border-radius: 12px;
+      background: var(--paper);
+      color: var(--ink);
+      margin: 0 0 16px;
+    }
+
+    .btn {
+      font: 700 15px 'Archivo', Arial, sans-serif;
+      letter-spacing: .04em;
+      background: var(--ink);
+      color: var(--paper);
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 15px 26px;
+      cursor: pointer;
+      margin: 0 10px 10px 0;
+      transition: transform .15s;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn.ghost {
+      background: transparent;
+      color: var(--ink);
+    }
+
+    .hint {
+      font-size: 13px;
+      color: #4a463f;
+      margin-top: 8px;
+      max-width: 290px;
+      line-height: 1.5;
+    }
+
+    .hint.err { color: #b3243f; }
+
+    /* PHOTO STRIP */
+
+    .strip-shadow {
+      flex: 0 0 auto;
+      width: min(390px, 100%);
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .2));
+    }
+
+    .strip {
+      background: var(--paper);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .frame {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      aspect-ratio: 2 / 1;
+      background: #161513;
+      overflow: hidden;
+    }
+
+    .frame.active::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 3px solid var(--pink);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .half {
+      position: relative;
+      overflow: hidden;
+      background: #161513;
+    }
+
+    .half img,
+    .half video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .half video { transform: scaleX(-1); }
+
+    .divider {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: rgba(255, 255, 255, .3);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .half.ph::after {
+      content: attr(data-label);
+      position: absolute;
+      inset: 14px;
+      border: 1px dashed rgba(255, 255, 255, .5);
+      color: #ddd8cf;
+      font-size: 13px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 14px;
+    }
+
+    .heart {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .count {
+      position: absolute;
+      inset: 0;
+      z-index: 7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: 84px;
+      color: #fff;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, .55);
+      pointer-events: none;
+    }
+
+    .flash {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .flash.go { animation: flash .5s ease-out forwards; }
+
+    @keyframes flash {
+      from { opacity: .95; }
+      to { opacity: 0; }
+    }
+
+    /* SOUND + HIDDEN CAMERA HOLDER */
+
+    .sound {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 50;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .sound.off { opacity: .45; text-decoration: line-through; }
+
+    #camHold {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* MOBILE */
+
+    @media (max-width: 760px) {
+      .wrap {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+        gap: 28px;
+        padding: 28px 18px 70px;
+      }
+      .panel { flex: none; width: 100%; }
+      .strip-shadow { align-self: center; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <audio id="song" loop preload="auto"></audio>
+  <button class="sound" id="soundBtn" aria-label="Mute or unmute the song">♪</button>
+  <div id="camHold"></div>
+
+  <div class="wrap">
+
+    <section class="panel">
+      <p class="label" id="label"></p>
+      <div class="star">★</div>
+      <h1 id="headline"></h1>
+      <p class="desc" id="desc"></p>
+      <div id="extra"></div>
+      <div id="buttons"></div>
+      <div class="hint" id="hint"></div>
+    </section>
+
+    <div class="strip-shadow" id="stripWrap">
+      <div class="strip" id="strip"></div>
+    </div>
+
+  </div>
+
+  <script>
+  (function () {
+
+    // ---------- EDIT THESE ----------
+    const CONFIG = {
+      label: 'christmas · long distance',
+      nameA: 'Kaye',                 // the person who takes the first half
+      nameB: 'Palangga',             // the person who gets the link
+      herLabel: 'her half',          // dashed box on the first photo
+
+      // Paste the Web app URL you get from Apps Script (see steps). It ends with /exec
+      api: 'https://script.google.com/macros/s/AKfycbx8YUg_UCljbXopCCzMxE0zDfimI2nMbdSCUKB_aw_I6noWM1ifnkaxbbRToyM9o-SfyQ/exec',
+
+      poses: 4,
+      countdown: 3,                  // seconds before each photo
+      holdAfterShot: 1400,           // ms to show each photo before the next pose
+
+      // Your own copy of the song, uploaded next to this file in the repo
+      song: 'https://github.com/engrvkayerodriguez-alt/sunsets/raw/refs/heads/main/lastchristmas.mp3',
+      songFallback: 'lastchristmas.mp3'
+    };
+    // --------------------------------
+
+    const $ = function (id) { return document.getElementById(id); };
+    const audio = $('song');
+    const soundBtn = $('soundBtn');
+    const strip = $('strip');
+    const camHold = $('camHold');
+
+    // ---------- SONG ----------
+    audio.volume = 0.7;
+    audio.src = CONFIG.song;
+    audio.addEventListener('error', function () {
+      if (!audio.dataset.fb) {
+        audio.dataset.fb = '1';
+        audio.src = CONFIG.songFallback;
+      }
+    });
+    soundBtn.addEventListener('click', function () {
+      audio.muted = !audio.muted;
+      soundBtn.classList.toggle('off', audio.muted);
+    });
+
+    // ---------- SNOW ----------
+    (function () {
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const box = document.createElement('div');
+      box.className = 'snow';
+      for (let i = 0; i < 26; i++) {
+        const s = document.createElement('span');
+        s.textContent = '❄';
+        s.style.left = (Math.random() * 100) + '%';
+        s.style.fontSize = (10 + Math.random() * 14) + 'px';
+        s.style.animationDuration = (9 + Math.random() * 10) + 's';
+        s.style.animationDelay = (-Math.random() * 18) + 's';
+        s.style.opacity = (0.3 + Math.random() * 0.5).toFixed(2);
+        box.appendChild(s);
+      }
+      document.body.appendChild(box);
+    })();
+
+    // ---------- STATE ----------
+    const video = document.createElement('video');
+    video.setAttribute('playsinline', '');
+    video.playsInline = true;
+    video.muted = true;
+    video.autoplay = true;
+    camHold.appendChild(video);
+
+    const countEl = document.createElement('div');
+    countEl.className = 'count';
+    const flashEl = document.createElement('div');
+    flashEl.className = 'flash';
+
+    let stream = null;
+    let frames = [];
+    let halves = { A: [], B: [] };
+    let shots = { A: [], B: [] };
+    let busy = false;
+    let stripBlob = null;
+    let mode = 'A';          // 'A' = first person, 'B' = person who opened the link, 'view' = finished
+    let sessionId = null;
+
+    const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+
+    const heartSVG =
+      '<svg viewBox="0 0 48 46" width="52" height="49" aria-hidden="true">' +
+      '<path d="M24 41 C4 28 2 14 10 8 C16 4 22 7 24 12 C26 7 32 4 38 8 C46 14 44 28 24 41Z" ' +
+      'fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/></svg>';
+
+    // ---------- SERVER (Google Apps Script) ----------
+    async function api(method, payload) {
+      if (!CONFIG.api || CONFIG.api.indexOf('PASTE') === 0) {
+        throw new Error('noapi');
+      }
+      let r;
+      if (method === 'GET') {
+        r = await fetch(CONFIG.api + '?id=' + encodeURIComponent(payload));
+      } else {
+        r = await fetch(CONFIG.api, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+      }
+      return r.json();
+    }
+
+    // ---------- TORN PAPER EDGE ----------
+    function tornPolygon() {
+      const pts = [];
+      const n = 60, m = 90, j = 0.35;
+      const r = function () { return Math.random() * j; };
+      let i;
+      for (i = 0; i <= n; i++) pts.push((i / n * 100).toFixed(2) + '% ' + r().toFixed(2) + '%');
+      for (i = 1; i <= m; i++) pts.push((100 - r() * 0.9).toFixed(2) + '% ' + (i / m * 100).toFixed(2) + '%');
+      for (i = n - 1; i >= 0; i--) pts.push((i / n * 100).toFixed(2) + '% ' + (100 - r()).toFixed(2) + '%');
+      for (i = m - 1; i >= 1; i--) pts.push((r() * 0.9).toFixed(2) + '% ' + (i / m * 100).toFixed(2) + '%');
+      return 'polygon(' + pts.join(',') + ')';
+    }
+    strip.style.clipPath = tornPolygon();
+
+    // ---------- BUILD THE STRIP ----------
+    function buildStrip() {
+      strip.innerHTML = '';
+      frames = [];
+      halves = { A: [], B: [] };
+      shots = { A: [], B: [] };
+
+      for (let i = 0; i < CONFIG.poses; i++) {
+        const f = document.createElement('div');
+        f.className = 'frame';
+        const a = document.createElement('div');
+        a.className = 'half';
+        const b = document.createElement('div');
+        b.className = 'half';
+        const d = document.createElement('div');
+        d.className = 'divider';
+
+        if (i === 0) {
+          b.classList.add('ph');
+          b.dataset.label = CONFIG.herLabel;
+        }
+
+        f.appendChild(a);
+        f.appendChild(b);
+        f.appendChild(d);
+
+        if (i === 0) {
+          const h = document.createElement('div');
+          h.className = 'heart';
+          h.innerHTML = heartSVG;
+          f.appendChild(h);
+        }
+
+        strip.appendChild(f);
+        frames.push(f);
+        halves.A.push(a);
+        halves.B.push(b);
+      }
+    }
+
+    function removeHeart() {
+      const heart = strip.querySelector('.heart');
+      if (heart) heart.remove();
+    }
+
+    function fillHalf(side, i, src) {
+      const half = halves[side][i];
+      if (!half) return;
+      half.classList.remove('ph');
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = '';
+      half.appendChild(img);
+    }
+
+    // ---------- LEFT PANEL ----------
+    function setPanel(o) {
+      $('label').textContent = o.label || '';
+      $('headline').innerHTML = o.headline || '';
+      $('desc').textContent = o.desc || '';
+
+      const ex = $('extra');
+      ex.innerHTML = '';
+      if (o.node) ex.appendChild(o.node);
+
+      const bw = $('buttons');
+      bw.innerHTML = '';
+      (o.buttons || []).forEach(function (b) {
+        const el = document.createElement('button');
+        el.className = 'btn ' + (b.cls || '');
+        el.innerHTML = b.html;
+        el.addEventListener('click', b.fn);
+        bw.appendChild(el);
+      });
+
+      const h = $('hint');
+      h.textContent = o.hint || '';
+      h.classList.toggle('err', !!o.hintError);
+    }
+
+    function idleA(hint, isError) {
+      setPanel({
+        label: CONFIG.label,
+        headline: '4 poses<br>1 song<br>2 hearts',
+        desc: 'Take your half of four photos to the song. You will get a link to send, so she can fill in the other half from wherever she is.',
+        buttons: [{ html: 'START ♥', fn: start }],
+        hint: hint || 'allow the camera, then press start',
+        hintError: !!isError
+      });
+    }
+
+    function idleB(hint, isError) {
+      setPanel({
+        label: CONFIG.label,
+        headline: 'your<br>turn<br>to pose',
+        desc: CONFIG.nameA + ' already took the left half of all four photos. Take yours on the right, to the same song.',
+        buttons: [{ html: 'START ♥', fn: start }],
+        hint: hint || 'allow the camera, then press start',
+        hintError: !!isError
+      });
+    }
+
+    // ---------- CAMERA ----------
+    async function initCamera() {
+      if (stream) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        const e = new Error('nocam');
+        e.name = 'NoCamera';
+        throw e;
+      }
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } },
+        audio: false
+      });
+      video.srcObject = stream;
+      await video.play();
+      if (!video.videoWidth) {
+        await new Promise(function (r) { video.addEventListener('loadedmetadata', r, { once: true }); });
+      }
+    }
+
+    function stopCamera() {
+      if (stream) {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        stream = null;
+      }
+      video.srcObject = null;
+    }
+
+    function capture() {
+      const size = 480;
+      const s = Math.min(video.videoWidth, video.videoHeight) || size;
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const x = c.getContext('2d');
+      x.translate(size, 0);
+      x.scale(-1, 1); // mirror, like a selfie
+      x.drawImage(video, (video.videoWidth - s) / 2, (video.videoHeight - s) / 2, s, s, 0, 0, size, size);
+      return c.toDataURL('image/jpeg', 0.82);
+    }
+
+    function doFlash(half) {
+      half.appendChild(flashEl);
+      flashEl.classList.remove('go');
+      void flashEl.offsetWidth;
+      flashEl.classList.add('go');
+    }
+
+    // ---------- ONE PERSON TAKES ALL FOUR POSES ----------
+    async function runSide(side) {
+      for (let i = 0; i < CONFIG.poses; i++) {
+        const half = halves[side][i];
+
+        frames.forEach(function (f) { f.classList.remove('active'); });
+        frames[i].classList.add('active');
+        try { frames[i].scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+
+        half.classList.remove('ph');
+        half.appendChild(video);
+        video.play().catch(function () {});
+
+        setPanel({
+          label: 'your half',
+          headline: 'pose<br>' + (i + 1) + '/' + CONFIG.poses,
+          desc: side === 'A'
+            ? 'Your half is on the left. Hold the pose until the flash.'
+            : 'Match the pose on the left. Your half goes on the right.'
+        });
+
+        await sleep(600);
+
+        for (let n = CONFIG.countdown; n >= 1; n--) {
+          countEl.textContent = n;
+          half.appendChild(countEl);
+          await sleep(1000);
+        }
+        countEl.remove();
+
+        const data = capture();
+        shots[side][i] = data;
+        doFlash(half);
+
+        const img = document.createElement('img');
+        img.src = data;
+        img.alt = '';
+        half.appendChild(img);
+        camHold.appendChild(video);
+
+        await sleep(CONFIG.holdAfterShot);
+      }
+      frames.forEach(function (f) { f.classList.remove('active'); });
+    }
+
+    // ---------- FLOW ----------
+    async function start() {
+      if (busy) return;
+      busy = true;
+
+      try {
+        await initCamera();
+      } catch (e) {
+        busy = false;
+        let msg = 'Could not start the camera.';
+        if (e.name === 'NotAllowedError' || e.name === 'SecurityError') {
+          msg = 'Camera is blocked. Allow camera access in your browser settings, then press start again.';
+        } else if (e.name === 'NoCamera') {
+          msg = 'The camera needs a secure (https) link. Open the hosted link instead of a local file.';
+        } else if (e.name === 'NotFoundError') {
+          msg = 'No camera was found on this device.';
+        }
+        if (mode === 'B') idleB(msg, true); else idleA(msg, true);
+        return;
+      }
+
+      removeHeart();
+
+      try { audio.currentTime = 0; } catch (e) {}
+      audio.play().catch(function () {});
+
+      if (mode === 'B') {
+        await runSide('B');
+        busy = false;
+        await publishB();
+      } else {
+        await runSide('A');
+        busy = false;
+        stopCamera();
+        await publishA();
+      }
+    }
+
+    // ---------- FIRST PERSON: SAVE + SHARE LINK ----------
+    async function publishA() {
+      setPanel({ label: 'saving', headline: 'saving<br>your<br>half', desc: 'One moment…' });
+      try {
+        const res = await api('POST', { a: shots.A });
+        if (!res || !res.ok) throw new Error((res && res.error) || 'fail');
+        sessionId = res.id;
+        showShare();
+      } catch (e) {
+        setPanel({
+          label: 'oops',
+          headline: 'not<br>saved',
+          desc: 'Your photos are still here, nothing is lost. Fix the problem below and try again.',
+          buttons: [{ html: 'TRY AGAIN', fn: publishA }],
+          hint: e.message === 'noapi'
+            ? 'The Apps Script link is not set yet. Paste it into CONFIG.api at the top of the script.'
+            : 'Could not reach the server. Check your internet connection and the Apps Script deployment.',
+          hintError: true
+        });
+      }
+    }
+
+    function shareLink() {
+      return location.origin + location.pathname + '?id=' + encodeURIComponent(sessionId);
+    }
+
+    function showShare() {
+      const link = shareLink();
+      const input = document.createElement('input');
+      input.className = 'linkbox';
+      input.readOnly = true;
+      input.value = link;
+      input.addEventListener('focus', function () { input.select(); });
+
+      const buttons = [{
+        html: 'COPY LINK ♥',
+        fn: async function () {
+          let ok = false;
+          try {
+            await navigator.clipboard.writeText(link);
+            ok = true;
+          } catch (e) {
+            input.select();
+            try { ok = document.execCommand('copy'); } catch (e2) {}
+          }
+          $('hint').textContent = ok
+            ? 'Link copied. Send it to ' + CONFIG.nameB + ' ♥'
+            : 'Press and hold the link above to copy it.';
+          $('hint').classList.remove('err');
+        }
+      }];
+
+      if (navigator.share) {
+        buttons.push({
+          html: 'SHARE',
+          cls: 'ghost',
+          fn: function () {
+            navigator.share({
+              title: 'Our two halves',
+              text: CONFIG.nameA + ' took the first half. Your turn ♥',
+              url: link
+            }).catch(function () {});
+          }
+        });
+      }
+
+      setPanel({
+        label: 'your half is saved',
+        headline: 'send<br>her this<br>link',
+        desc: 'When she opens it, she takes her four poses on the right. Open the same link later to see your finished strip.',
+        node: input,
+        buttons: buttons,
+        hint: 'Keep this link. It is the only way back to your strip.'
+      });
+    }
+
+    // ---------- SECOND PERSON: SAVE HER HALF ----------
+    async function publishB() {
+      stopCamera();
+      let note = '';
+      if (sessionId) {
+        try {
+          const res = await api('POST', { id: sessionId, b: shots.B });
+          if (!res || !res.ok) throw new Error('fail');
+        } catch (e) {
+          note = 'Your strip is ready, but it could not be saved back to the link. Download it and send it to ' + CONFIG.nameA + '.';
+        }
+      }
+      mode = 'view';
+      finish(note);
+    }
+
+    // ---------- FINAL STRIP ----------
+    function loadImg(src) {
+      return new Promise(function (resolve, reject) {
+        const im = new Image();
+        im.onload = function () { resolve(im); };
+        im.onerror = reject;
+        im.src = src;
+      });
+    }
+
+    async function composeBlob() {
+      const H = 420, P = 48, G = 24, FOOT = 130;
+      const W = P * 2 + H * 2;
+      const T = P * 2 + H * CONFIG.poses + G * (CONFIG.poses - 1) + FOOT;
+
+      try { await document.fonts.load('44px Anton'); } catch (e) {}
+
+      const c = document.createElement('canvas');
+      c.width = W;
+      c.height = T;
+      const x = c.getContext('2d');
+      x.fillStyle = '#f3f1ec';
+      x.fillRect(0, 0, W, T);
+
+      for (let i = 0; i < CONFIG.poses; i++) {
+        const y = P + i * (H + G);
+        x.fillStyle = '#151412';
+        x.fillRect(P, y, H * 2, H);
+
+        const a = await loadImg(shots.A[i]);
+        const b = await loadImg(shots.B[i]);
+        x.drawImage(a, P, y, H, H);
+        x.drawImage(b, P + H, y, H, H);
+
+        x.strokeStyle = 'rgba(255,255,255,.35)';
+        x.lineWidth = 2;
+        x.beginPath();
+        x.moveTo(P + H, y);
+        x.lineTo(P + H, y + H);
+        x.stroke();
+      }
+
+      const fy = P + CONFIG.poses * H + (CONFIG.poses - 1) * G + 62;
+      x.textAlign = 'center';
+      x.fillStyle = '#151412';
+      x.font = '46px Anton, Impact, sans-serif';
+      x.fillText((CONFIG.nameA + ' ♥ ' + CONFIG.nameB).toUpperCase(), W / 2, fy);
+      x.font = '22px Archivo, Arial, sans-serif';
+      x.fillStyle = '#4a463f';
+      x.fillText(new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }), W / 2, fy + 40);
+
+      return new Promise(function (resolve) { c.toBlob(resolve, 'image/png'); });
+    }
+
+    function download() {
+      if (!stripBlob) return;
+      const url = URL.createObjectURL(stripBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'our-two-halves.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    }
+
+    async function shareImage() {
+      try {
+        const file = new File([stripBlob], 'our-two-halves.png', { type: 'image/png' });
+        await navigator.share({ files: [file], title: 'Our two halves' });
+      } catch (e) {}
+    }
+
+    async function finish(note) {
+      stopCamera();
+      setPanel({ label: 'done', headline: '2 halves<br>1 heart', desc: 'Making your strip…' });
+
+      try {
+        stripBlob = await composeBlob();
+      } catch (e) {
+        setPanel({
+          label: 'oops',
+          headline: 'strip<br>failed',
+          desc: 'Something went wrong while building the strip. Please reload the link and try again.',
+          hintError: true
+        });
+        return;
+      }
+
+      const buttons = [{ html: 'DOWNLOAD ♥', fn: download }];
+      try {
+        const testFile = new File([stripBlob], 'a.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [testFile] })) {
+          buttons.push({ html: 'SHARE', cls: 'ghost', fn: shareImage });
+        }
+      } catch (e) {}
+
+      setPanel({
+        label: 'done',
+        headline: '2 halves<br>1 heart',
+        desc: 'Your strip is ready. Save it and keep it forever.',
+        buttons: buttons,
+        hint: note || '',
+        hintError: !!note
+      });
+    }
+
+    // ---------- OPEN: NEW STRIP OR A LINK FROM THE OTHER PERSON ----------
+    async function init() {
+      buildStrip();
+
+      const id = new URLSearchParams(location.search).get('id');
+      if (!id) {
+        mode = 'A';
+        idleA();
+        return;
+      }
+
+      sessionId = id;
+      mode = 'B';
+      setPanel({ label: CONFIG.label, headline: 'opening<br>your<br>link', desc: 'One moment…' });
+
+      try {
+        const res = await api('GET', id);
+        if (!res || !res.ok || !res.data || !res.data.a || !res.data.a.length) {
+          throw new Error('bad');
+        }
+
+        const a = res.data.a.slice(0, CONFIG.poses);
+        a.forEach(function (src, i) { shots.A[i] = src; fillHalf('A', i, src); });
+
+        const b = (res.data.b || []).slice(0, CONFIG.poses);
+        if (b.length >= CONFIG.poses) {
+          b.forEach(function (src, i) { shots.B[i] = src; fillHalf('B', i, src); });
+          removeHeart();
+          mode = 'view';
+          finish();
+          return;
+        }
+
+        idleB();
+      } catch (e) {
+        setPanel({
+          label: CONFIG.label,
+          headline: 'link<br>problem',
+          desc: 'This link did not open. Ask ' + CONFIG.nameA + ' to send it again.',
+          hint: e.message === 'noapi' ? 'The Apps Script link is not set in CONFIG.api.' : '',
+          hintError: true
+        });
+      }
+    }
+
+    init();
+
+  })();
+  </script>
+
+</body>
+</html>
